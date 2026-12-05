@@ -1,8 +1,8 @@
-import { events } from "../Mocks/Events";
-import { inscritos } from "../Mocks/inscritos";
+import { events } from "../mocks/Events";
+import { inscritos } from "../mocks/inscritos";
 import EventCard from "../components/EventCard";
 import FormField from "../components/FormField";
-import Button from "../components/Butto";
+import Button from "../components/Button";
 import InscritosTable from "../components/InscritosTable";
 
 export default function Demo() {

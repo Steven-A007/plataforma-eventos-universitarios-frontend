@@ -1,4 +1,4 @@
-import Button from "./Butto";
+import Button from "./Button";
 
 export default function EventCard({ evento }) {
   return (
