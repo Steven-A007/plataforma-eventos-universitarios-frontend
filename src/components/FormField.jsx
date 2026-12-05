@@ -1,12 +1,21 @@
-export default function FormField({ etiqueta, tipo = "text", error }) {
-return (
-    <div style={{ marginBottom: "12px" }}>
-    <label style={{ display: "block", marginBottom: "4px" }}>{etiqueta}</label>
-    <input
-        type={tipo}
-        style={{ padding: "6px", width: "100%", boxSizing: "border-box" }}
-    />
-    {error && <p style={{ color: "red", margin: "4px 0 0" }}>{error}</p>}
-    </div>
-);
+export default function FormField({ etiqueta, tipo = "text", error, id, ...props }) {
+    const inputId =
+        id ??
+        props.name ??
+        `campo-${String(etiqueta ?? "input")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")}`;
+
+    return (
+        <div className="form-field">
+            <label htmlFor={inputId}>{etiqueta}</label>
+            <input
+                id={inputId}
+                type={tipo}
+                aria-invalid={error ? true : undefined}
+                {...props}
+            />
+            {error && <p className="form-error">{error}</p>}
+        </div>
+    );
 }

@@ -1,17 +1,12 @@
-export default function Button({ texto, onClick }) {
-return (
-    <button
-        onClick={onClick}
-        style={{
-        padding: "8px 16px",
-        background: "#2563eb",
-        color: "white",
-        border: "none",
-        borderRadius: "6px",
-        cursor: "pointer",
-    }}
-    >
-        {texto}
-    </button>
-);
+// Botón reutilizable con los estilos base de la clase .btn (index.css).
+export default function Button({ texto, type = "button", className, ...props }) {
+    return (
+        <button
+            type={type}
+            className={className ? `btn ${className}` : "btn"}
+            {...props}
+        >
+            {texto}
+        </button>
+    );
 }
