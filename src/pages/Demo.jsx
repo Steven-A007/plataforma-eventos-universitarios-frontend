@@ -1,5 +1,5 @@
 import { events } from "../mocks/Events";
-import { inscritos } from "../mocks/inscritos";
+import { inscritos } from "../mocks/Inscritosns";
 import EventCard from "../components/EventCard";
 import FormField from "../components/FormField";
 import Button from "../components/Button";
