@@ -3,7 +3,7 @@ import Navbar from './components/Navbar.jsx'
 import Eventos from './pages/Eventos.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
-
+import Demo from './pages/Demo.jsx'
 function Layout() {
   return (
     <>
@@ -33,6 +33,7 @@ function App() {
           <Route path="/eventos" element={<Eventos />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registro" element={<Registro />} />
+          <Route path="/demo" element={<Demo />} />
           <Route path="*" element={<NoEncontrada />} />
         </Route>
       </Routes>
