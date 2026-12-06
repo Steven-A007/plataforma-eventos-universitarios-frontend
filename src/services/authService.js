@@ -9,8 +9,8 @@ function esperar() {
     return new Promise((resolve) => setTimeout(resolve, ESPERA_MS));
 }
 
-function aUsuarioPublico({ id, nombre, rol }) {
-    return { id, nombre, rol };
+function aUsuarioPublico({ id, nombre, correo, rol }) {
+    return { id, nombre, correo, rol };
 }
 
 function crearToken(id) {
