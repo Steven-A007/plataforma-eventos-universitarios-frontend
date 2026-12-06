@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import Button from "../components/Button";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
+import { rutaPorRol } from "../services/authService";
 
 export default function Login() {
     const { login } = useAuth();
@@ -23,8 +24,8 @@ export default function Login() {
         setEnviando(true);
 
         try {
-            await login(datos);
-            navigate(location.state?.from?.pathname ?? "/eventos", { replace: true });
+            const usuario = await login(datos);
+            navigate(location.state?.from?.pathname ?? rutaPorRol(usuario?.rol), { replace: true });
         } catch (fallo) {
             setError(fallo.message);
         } finally {
