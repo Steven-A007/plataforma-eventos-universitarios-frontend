@@ -6,8 +6,8 @@ import Eventos from './pages/Eventos.jsx'
 import EventoDetalle from './pages/EventoDetalle.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
-import Perfil from './pages/Perfil.jsx'
 import Organizador from './pages/Organizador.jsx'
+import EventoForm from './pages/EventoForm.jsx'
 import AccesoDenegado from './pages/AccesoDenegado.jsx'
 import Demo from './pages/Demo.jsx'
 
@@ -45,12 +45,10 @@ function App() {
             <Route path="/acceso-denegado" element={<AccesoDenegado />} />
             <Route path="/demo" element={<Demo />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route path="/perfil" element={<Perfil />} />
-            </Route>
-
             <Route element={<ProtectedRoute roles={['organizador']} />}>
               <Route path="/organizador" element={<Organizador />} />
+              <Route path="/organizador/eventos/nuevo" element={<EventoForm />} />
+              <Route path="/organizador/eventos/:id/editar" element={<EventoForm />} />
             </Route>
 
             <Route path="*" element={<NoEncontrada />} />
