@@ -13,9 +13,14 @@ export default function FormField({ etiqueta, tipo = "text", error, id, ...props
                 id={inputId}
                 type={tipo}
                 aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${inputId}-error` : undefined}
                 {...props}
             />
-            {error && <p className="form-error">{error}</p>}
+            {error && (
+                <p className="form-error" id={`${inputId}-error`}>
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

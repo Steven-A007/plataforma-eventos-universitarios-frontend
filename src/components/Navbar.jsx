@@ -1,8 +1,45 @@
-import { NavLink } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import Icono from './Icono'
 
 function Navbar() {
   const { usuario, logout } = useAuth()
+  const location = useLocation()
+  const [menuAbiertoEn, setMenuAbiertoEn] = useState(null)
+  const menuAbierto = menuAbiertoEn === location.pathname
+  const menuRef = useRef(null)
+  const botonRef = useRef(null)
+
+  useEffect(() => {
+    if (!menuAbierto) return
+
+    function alTocarFuera(evento) {
+      if (!menuRef.current?.contains(evento.target)) {
+        setMenuAbiertoEn(null)
+      }
+    }
+
+    function alPresionarTecla(evento) {
+      if (evento.key === 'Escape') {
+        setMenuAbiertoEn(null)
+        botonRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', alTocarFuera)
+    document.addEventListener('keydown', alPresionarTecla)
+
+    return () => {
+      document.removeEventListener('pointerdown', alTocarFuera)
+      document.removeEventListener('keydown', alPresionarTecla)
+    }
+  }, [menuAbierto])
+
+  function cerrarSesion() {
+    setMenuAbiertoEn(null)
+    logout()
+  }
 
   return (
     <header>
@@ -13,13 +50,50 @@ function Navbar() {
 
         {usuario ? (
           <>
-            <NavLink to="/perfil">Hola, {usuario.nombre}</NavLink>
             {usuario.rol === 'organizador' && (
               <NavLink to="/organizador">Panel</NavLink>
             )}
-            <button type="button" className="nav-logout" onClick={logout}>
-              Cerrar sesión
-            </button>
+            <div className="nav-usuario" ref={menuRef}>
+              <button
+                type="button"
+                className="nav-usuario-btn"
+                ref={botonRef}
+                aria-expanded={menuAbierto}
+                aria-controls="menu-usuario"
+                onClick={() =>
+                  setMenuAbiertoEn(menuAbierto ? null : location.pathname)
+                }
+              >
+                <Icono nombre="profile" className="nav-avatar" />
+                <span>{usuario.nombre}</span>
+                <span className="nav-chevron" aria-hidden="true">
+                  ▾
+                </span>
+              </button>
+
+              {menuAbierto && (
+                <div className="nav-menu" id="menu-usuario">
+                  <div className="nav-menu-info">
+                    <p className="nav-menu-nombre">{usuario.nombre}</p>
+                    {usuario.correo && (
+                      <p className="nav-menu-correo">{usuario.correo}</p>
+                    )}
+                    <p className="nav-menu-rol">
+                      {usuario.rol === 'organizador'
+                        ? 'Organizador'
+                        : 'Estudiante'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="nav-menu-salir"
+                    onClick={cerrarSesion}
+                  >
+                    Cerrar sesión
+                  </button>
+                </div>
+              )}
+            </div>
           </>
         ) : (
           <>
