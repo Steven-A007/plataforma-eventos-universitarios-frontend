@@ -1,20 +1,21 @@
-import Button from "./Button";
+import { Link } from "react-router";
+import formatearFecha from "../utils/formatearFecha";
+import textoCupos from "../utils/textoCupos";
 
 export default function EventCard({ evento }) {
-  return (
-    <div
-      style={{
-        border: "1px solid #ccc",
-        borderRadius: "8px",
-        padding: "16px",
-        marginBottom: "12px",
-      }}
-    >
-      <h3>{evento.titulo}</h3>
-      <p>Fecha: {evento.fecha}</p>
-      <p>Lugar: {evento.lugar}</p>
-      <p>{evento.descripcion}</p>
-      <Button texto="Inscribirme" onClick={() => alert("Inscrito (falso)")} />
-    </div>
-  );
+    const lleno = evento.cupos_disponibles === 0;
+
+    return (
+        <article className="evento-card">
+            <h3>{evento.titulo}</h3>
+            <p>Fecha: {formatearFecha(evento.fecha)}</p>
+            <p>Lugar: {evento.lugar}</p>
+            <p className={lleno ? "evento-cupos evento-cupos--lleno" : "evento-cupos"}>
+                {textoCupos(evento.cupos_disponibles)}
+            </p>
+            <Link className="btn" to={`/eventos/${evento.id}`}>
+                Ver detalle
+            </Link>
+        </article>
+    );
 }
