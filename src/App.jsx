@@ -3,6 +3,7 @@ import Navbar from './components/Navbar.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
 import Eventos from './pages/Eventos.jsx'
+import EventoDetalle from './pages/EventoDetalle.jsx'
 import Login from './pages/Login.jsx'
 import Registro from './pages/Registro.jsx'
 import Perfil from './pages/Perfil.jsx'
@@ -38,6 +39,7 @@ function App() {
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/eventos" replace />} />
             <Route path="/eventos" element={<Eventos />} />
+            <Route path="/eventos/:id" element={<EventoDetalle />} />
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Registro />} />
             <Route path="/acceso-denegado" element={<AccesoDenegado />} />
