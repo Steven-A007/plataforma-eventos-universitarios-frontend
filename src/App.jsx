@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router'
 import Navbar from './components/Navbar.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import VigilanteSesion from './components/VigilanteSesion.jsx'
 import AuthProvider from './context/AuthProvider.jsx'
 import Eventos from './pages/Eventos.jsx'
 import EventoDetalle from './pages/EventoDetalle.jsx'
@@ -37,6 +38,7 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <VigilanteSesion />
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/eventos" replace />} />

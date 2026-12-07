@@ -37,6 +37,12 @@ export default function Login() {
         <section className="auth">
             <h1>Iniciar sesión</h1>
 
+            {location.state?.mensaje && (
+                <p className="aviso-info" role="status">
+                    {location.state.mensaje}
+                </p>
+            )}
+
             <form onSubmit={enviar} noValidate>
                 <FormField
                     etiqueta="Correo"
