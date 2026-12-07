@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import InscritosTable from "../components/InscritosTable";
-import { useAuth } from "../context/AuthContext";
-import { obtenerEvento } from "../services/eventService";
+import { obtenerEventoPorId } from "../services/eventosService";
 import { listarInscritos, marcarAsistencia } from "../services/inscripcionesService";
 import formatearFecha from "../utils/formatearFecha";
 
 export default function InscritosEvento() {
     const { id } = useParams();
-    const { usuario } = useAuth();
 
     // El resultado guarda el id al que pertenece, así "cargando" se calcula solo al cambiar de evento.
     const [resultado, setResultado] = useState(null);
@@ -18,7 +16,7 @@ export default function InscritosEvento() {
     useEffect(() => {
         let activo = true;
 
-        Promise.all([obtenerEvento(id), listarInscritos(id, usuario)])
+        Promise.all([obtenerEventoPorId(id), listarInscritos(id)])
             .then(([evento, datos]) => {
                 if (activo) setResultado({ id, evento, datos, error: "" });
             })
@@ -29,14 +27,14 @@ export default function InscritosEvento() {
         return () => {
             activo = false;
         };
-    }, [id, usuario]);
+    }, [id]);
 
     async function cambiarAsistencia(inscrito, asistio) {
         setErrorAsistencia("");
         setGuardandoId(inscrito.id);
 
         try {
-            const actualizada = await marcarAsistencia(inscrito.id, asistio, usuario);
+            const actualizada = await marcarAsistencia(inscrito.id, asistio);
             setResultado((actual) => ({
                 ...actual,
                 datos: {
