@@ -673,3 +673,18 @@ main form {
 
   header nav a[aria-current='page'] { border: 1px solid Highlight; background: Highlight; color: HighlightText; }
 }
+
+/* CL20: mis inscripciones e inscritos */
+.evento-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.resumen-inscritos { margin-block-end: 1rem; color: #6b6480; font-weight: 500; }
+
+.tabla-scroll { overflow-x: auto; }
+
+.tabla-inscritos { border-color: #ececf1; text-align: start; }
+
+.tabla-inscritos th { background: #f7f5fb; color: var(--text-h); text-align: start; }
+
+.tabla-inscritos td:last-child:has(input[type='checkbox']) { text-align: center; }
+
+.tabla-inscritos input[type='checkbox'] { inline-size: 1.15rem; block-size: 1.15rem; cursor: pointer; }
