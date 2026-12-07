@@ -59,12 +59,20 @@ function EventoItem({ evento }) {
                     aria-label={cupoTexto}
                 />
             </div>
-            <Link
-                className="btn btn-secundario"
-                to={`/organizador/eventos/${evento.id}/editar`}
-            >
-                Editar
-            </Link>
+            <div className="evento-acciones">
+                <Link
+                    className="btn btn-secundario"
+                    to={`/organizador/eventos/${evento.id}/inscritos`}
+                >
+                    Inscritos
+                </Link>
+                <Link
+                    className="btn btn-secundario"
+                    to={`/organizador/eventos/${evento.id}/editar`}
+                >
+                    Editar
+                </Link>
+            </div>
         </li>
     );
 }
