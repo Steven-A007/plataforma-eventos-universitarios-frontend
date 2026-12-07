@@ -10,6 +10,8 @@ import Organizador from './pages/Organizador.jsx'
 import EventoForm from './pages/EventoForm.jsx'
 import AccesoDenegado from './pages/AccesoDenegado.jsx'
 import Demo from './pages/Demo.jsx'
+import MisInscripciones from './pages/MisInscripciones.jsx'
+import InscritosEvento from './pages/InscritosEvento.jsx'
 
 function Layout() {
   return (
@@ -45,10 +47,15 @@ function App() {
             <Route path="/acceso-denegado" element={<AccesoDenegado />} />
             <Route path="/demo" element={<Demo />} />
 
+            <Route element={<ProtectedRoute roles={['estudiante']} />}>
+              <Route path="/mis-inscripciones" element={<MisInscripciones />} />
+            </Route>
+
             <Route element={<ProtectedRoute roles={['organizador']} />}>
               <Route path="/organizador" element={<Organizador />} />
               <Route path="/organizador/eventos/nuevo" element={<EventoForm />} />
               <Route path="/organizador/eventos/:id/editar" element={<EventoForm />} />
+              <Route path="/organizador/eventos/:id/inscritos" element={<InscritosEvento />} />
             </Route>
 
             <Route path="*" element={<NoEncontrada />} />

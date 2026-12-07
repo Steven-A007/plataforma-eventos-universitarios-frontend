@@ -53,6 +53,9 @@ function Navbar() {
             {usuario.rol === 'organizador' && (
               <NavLink to="/organizador">Panel</NavLink>
             )}
+            {usuario.rol === 'estudiante' && (
+              <NavLink to="/mis-inscripciones">Mis inscripciones</NavLink>
+            )}
             <div className="nav-usuario" ref={menuRef}>
               <button
                 type="button"
