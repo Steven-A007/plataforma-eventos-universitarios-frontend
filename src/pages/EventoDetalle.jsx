@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import Button from "../components/Button";
 import { useAuth } from "../context/AuthContext";
-import { inscribirseFake, obtenerEventoFake } from "../services/eventosService";
+import { inscribirse, obtenerEventoPorId } from "../services/eventosService";
 import formatearFecha from "../utils/formatearFecha";
 import textoCupos from "../utils/textoCupos";
 
@@ -21,7 +21,7 @@ export default function EventoDetalle() {
     useEffect(() => {
         let activo = true;
 
-        obtenerEventoFake(id)
+        obtenerEventoPorId(id)
             .then((evento) => {
                 if (activo) setResultado({ id, evento, error: "" });
             })
@@ -44,7 +44,7 @@ export default function EventoDetalle() {
         setInscribiendo(true);
 
         try {
-            const { cupos_disponibles } = await inscribirseFake(id, usuario.id);
+            const { cupos_disponibles } = await inscribirse(id);
             setResultado((actual) => ({
                 ...actual,
                 evento: { ...actual.evento, cupos_disponibles },
