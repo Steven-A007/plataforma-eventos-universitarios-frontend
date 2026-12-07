@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import EventCard from "../components/EventCard";
-import { listarEventosFake } from "../services/eventosService";
+import { listarEventos } from "../services/eventosService";
 
 function Eventos() {
   const [estado, setEstado] = useState({ cargando: true, eventos: [], error: "" });
@@ -8,7 +8,7 @@ function Eventos() {
   useEffect(() => {
     let activo = true;
 
-    listarEventosFake()
+    listarEventos()
       .then((eventos) => {
         if (activo) setEstado({ cargando: false, eventos, error: "" });
       })
