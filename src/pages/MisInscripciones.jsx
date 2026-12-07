@@ -1,0 +1,148 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+import Icono from "../components/Icono";
+import {
+    cancelarInscripcion,
+    listarMisInscripciones,
+} from "../services/inscripcionesService";
+import formatearFecha from "../utils/formatearFecha";
+
+function InscripcionItem({ inscripcion, cancelando, onCancelar }) {
+    const { evento } = inscripcion;
+
+    return (
+        <li className="evento-item">
+            <div>
+                <h2>{evento.titulo}</h2>
+                <p className="evento-meta">
+                    <span>
+                        <Icono nombre="calendario" />
+                        {formatearFecha(evento.fecha)}
+                    </span>
+                    <span>
+                        <Icono nombre="location" />
+                        {evento.lugar}
+                    </span>
+                </p>
+                {inscripcion.asistio && (
+                    <p className="evento-cupo">
+                        <span className="evento-badge">Asistencia registrada</span>
+                    </p>
+                )}
+            </div>
+            <div className="evento-acciones">
+                <Link className="btn btn-secundario" to={`/eventos/${evento.id}`}>
+                    Ver evento
+                </Link>
+                <button
+                    type="button"
+                    className="btn btn-secundario"
+                    disabled={cancelando}
+                    onClick={() => onCancelar(inscripcion)}
+                >
+                    {cancelando ? "Cancelando..." : "Cancelar inscripción"}
+                </button>
+            </div>
+        </li>
+    );
+}
+
+export default function MisInscripciones() {
+    const [estado, setEstado] = useState({ cargando: true, inscripciones: [], error: "" });
+    const [cancelandoId, setCancelandoId] = useState(null);
+    const [aviso, setAviso] = useState("");
+    const [errorCancelar, setErrorCancelar] = useState("");
+
+    useEffect(() => {
+        let activo = true;
+
+        listarMisInscripciones()
+            .then((inscripciones) => {
+                if (activo) setEstado({ cargando: false, inscripciones, error: "" });
+            })
+            .catch((fallo) => {
+                if (activo) setEstado({ cargando: false, inscripciones: [], error: fallo.message });
+            });
+
+        return () => {
+            activo = false;
+        };
+    }, []);
+
+    async function cancelar(inscripcion) {
+        const { titulo } = inscripcion.evento;
+        if (!window.confirm(`¿Cancelar tu inscripción a "${titulo}"?`)) return;
+
+        setAviso("");
+        setErrorCancelar("");
+        setCancelandoId(inscripcion.id);
+
+        try {
+            await cancelarInscripcion(inscripcion.id_evento);
+            setEstado((actual) => ({
+                ...actual,
+                inscripciones: actual.inscripciones.filter((i) => i.id !== inscripcion.id),
+            }));
+            setAviso(`Cancelaste tu inscripción a "${titulo}".`);
+        } catch (fallo) {
+            setErrorCancelar(fallo.message);
+        } finally {
+            setCancelandoId(null);
+        }
+    }
+
+    const { cargando, inscripciones, error } = estado;
+
+    return (
+        <section className="organizador-panel">
+            <div className="panel-head">
+                <div>
+                    <h1>Mis inscripciones</h1>
+                    <p>Los eventos a los que te inscribiste.</p>
+                </div>
+            </div>
+
+            {aviso && (
+                <p className="aviso-exito" role="status">
+                    {aviso}
+                </p>
+            )}
+
+            {errorCancelar && (
+                <p className="form-error" role="alert">
+                    {errorCancelar}
+                </p>
+            )}
+
+            {cargando && <p role="status">Cargando inscripciones...</p>}
+
+            {!cargando && error && (
+                <p className="form-error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            {!cargando && !error && inscripciones.length === 0 && (
+                <div className="evento-vacio">
+                    <p>Todavía no te inscribiste a ningún evento.</p>
+                    <Link className="btn" to="/eventos">
+                        Ver eventos
+                    </Link>
+                </div>
+            )}
+
+            {inscripciones.length > 0 && (
+                <ul className="evento-lista">
+                    {inscripciones.map((inscripcion) => (
+                        <InscripcionItem
+                            key={inscripcion.id}
+                            inscripcion={inscripcion}
+                            cancelando={cancelandoId === inscripcion.id}
+                            onCancelar={cancelar}
+                        />
+                    ))}
+                </ul>
+            )}
+        </section>
+    );
+}
