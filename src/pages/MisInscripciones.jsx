@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import Cargando from "../components/Cargando";
 import Icono from "../components/Icono";
 import {
     cancelarInscripcion,
@@ -114,7 +115,7 @@ export default function MisInscripciones() {
                 </p>
             )}
 
-            {cargando && <p role="status">Cargando inscripciones...</p>}
+            {cargando && <Cargando texto="Cargando inscripciones..." />}
 
             {!cargando && error && (
                 <p className="form-error" role="alert">

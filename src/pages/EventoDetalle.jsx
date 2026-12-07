@@ -1,38 +1,58 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import Button from "../components/Button";
+import Cargando from "../components/Cargando";
 import { useAuth } from "../context/AuthContext";
 import { inscribirse, obtenerEventoPorId } from "../services/eventosService";
+import { listarMisInscripciones } from "../services/inscripcionesService";
 import formatearFecha from "../utils/formatearFecha";
 import textoCupos from "../utils/textoCupos";
+
+// Carga el evento y, si es estudiante, si ya está inscrito (para no mostrar "Inscribirme" a quien ya lo hizo).
+async function cargarEvento(id, esEstudiante) {
+    const [evento, inscripciones] = await Promise.all([
+        obtenerEventoPorId(id),
+        esEstudiante ? listarMisInscripciones().catch(() => []) : [],
+    ]);
+    const inscrito = inscripciones.some((i) => i.id_evento === evento.id);
+    return { evento, inscrito };
+}
 
 export default function EventoDetalle() {
     const { id } = useParams();
     const { usuario } = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
+    const esEstudiante = usuario?.rol === "estudiante";
 
     // El resultado guarda el id al que pertenece, así "cargando" se calcula solo al cambiar de evento.
     const [resultado, setResultado] = useState(null);
-    const [inscrito, setInscrito] = useState(false);
     const [inscribiendo, setInscribiendo] = useState(false);
     const [errorInscripcion, setErrorInscripcion] = useState("");
 
     useEffect(() => {
         let activo = true;
 
-        obtenerEventoPorId(id)
-            .then((evento) => {
-                if (activo) setResultado({ id, evento, error: "" });
+        cargarEvento(id, esEstudiante)
+            .then((datos) => {
+                if (activo) setResultado({ id, ...datos, error: "" });
             })
             .catch((fallo) => {
-                if (activo) setResultado({ id, evento: null, error: fallo.message });
+                if (activo) {
+                    setResultado({
+                        id,
+                        evento: null,
+                        inscrito: false,
+                        error: fallo.message,
+                        estado: fallo.estado,
+                    });
+                }
             });
 
         return () => {
             activo = false;
         };
-    }, [id]);
+    }, [id, esEstudiante]);
 
     async function inscribirme() {
         if (!usuario) {
@@ -48,10 +68,21 @@ export default function EventoDetalle() {
             setResultado((actual) => ({
                 ...actual,
                 evento: { ...actual.evento, cupos_disponibles },
+                inscrito: true,
             }));
-            setInscrito(true);
         } catch (fallo) {
             setErrorInscripcion(fallo.message);
+
+            // 409: el cupo se agotó o ya estaba inscrito. Se vuelve a consultar para que la pantalla
+            // refleje el estado real (botón deshabilitado y cupos actualizados).
+            if (fallo.estado === 409) {
+                try {
+                    const datos = await cargarEvento(id, true);
+                    setResultado((actual) => ({ ...actual, ...datos }));
+                } catch {
+                    // Si falla la recarga se mantiene el mensaje de error original.
+                }
+            }
         } finally {
             setInscribiendo(false);
         }
@@ -60,9 +91,13 @@ export default function EventoDetalle() {
     if (resultado?.id !== id) {
         return (
             <section>
-                <p role="status">Cargando evento...</p>
+                <Cargando texto="Cargando evento..." />
             </section>
         );
+    }
+
+    if (resultado.estado === 403) {
+        return <Navigate to="/acceso-denegado" replace />;
     }
 
     if (resultado.error) {
@@ -79,7 +114,7 @@ export default function EventoDetalle() {
         );
     }
 
-    const { evento } = resultado;
+    const { evento, inscrito } = resultado;
     const lleno = evento.cupos_disponibles === 0;
     const esOrganizador = usuario?.rol === "organizador";
 
@@ -115,17 +150,24 @@ export default function EventoDetalle() {
                     texto={textoBoton}
                     onClick={inscribirme}
                     disabled={inscribiendo || inscrito || lleno}
+                    aria-busy={inscribiendo}
                 />
             )}
 
-            {inscrito && (
+            {inscrito && !errorInscripcion && (
                 <p className="form-success" role="status">
-                    ¡Te inscribiste correctamente!
+                    ¡Estás inscrito en este evento!
+                </p>
+            )}
+
+            {lleno && !inscrito && !esOrganizador && !errorInscripcion && (
+                <p className="aviso-error" role="status">
+                    Este evento ya no tiene cupos disponibles.
                 </p>
             )}
 
             {errorInscripcion && (
-                <p className="form-error" role="alert">
+                <p className="aviso-error" role="alert">
                     {errorInscripcion}
                 </p>
             )}

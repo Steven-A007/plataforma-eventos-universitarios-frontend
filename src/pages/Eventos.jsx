@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import Cargando from "../components/Cargando";
 import EventCard from "../components/EventCard";
 import { listarEventos } from "../services/eventosService";
 
@@ -27,7 +28,7 @@ function Eventos() {
     <section>
       <h1>Eventos</h1>
 
-      {cargando && <p role="status">Cargando eventos...</p>}
+      {cargando && <Cargando texto="Cargando eventos..." />}
 
       {error && (
         <p className="form-error" role="alert">

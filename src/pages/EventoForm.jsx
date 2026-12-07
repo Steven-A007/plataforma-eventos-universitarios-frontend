@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
 import Button from "../components/Button";
+import Cargando from "../components/Cargando";
 import FormField from "../components/FormField";
 import TextareaField from "../components/TextareaField";
 import { useAuth } from "../context/AuthContext";
@@ -129,7 +130,7 @@ export default function EventoForm() {
                 <VolverAlPanel />
                 <h1>Editar evento</h1>
                 {cargando ? (
-                    <p>Cargando evento...</p>
+                    <Cargando texto="Cargando evento..." />
                 ) : (
                     <p className="form-error" role="alert">
                         {errorCarga}

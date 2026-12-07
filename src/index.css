@@ -469,6 +469,44 @@ main form {
   font-weight: 500;
 }
 
+.aviso-info {
+  margin-block-end: 1.25rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(91, 33, 182, 0.3);
+  border-radius: 12px;
+  background: rgba(91, 33, 182, 0.08);
+  color: var(--text-h);
+  font-weight: 500;
+}
+
+.aviso-error {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(185, 28, 28, 0.35);
+  border-radius: 12px;
+  background: rgba(185, 28, 28, 0.08);
+  color: #b91c1c;
+  font-weight: 500;
+}
+
+.cargando {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #6b6480;
+}
+
+.cargando-spinner {
+  inline-size: 1.1rem;
+  block-size: 1.1rem;
+  border: 2px solid rgba(91, 33, 182, 0.25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+
 .panel-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -656,6 +694,8 @@ main form {
   .btn,
   .evento-item,
   .nav-chevron { transition: none; }
+
+  .cargando-spinner { animation-duration: 2.4s; }
 
   .cupo-barra::-webkit-progress-value { transition: none; }
 

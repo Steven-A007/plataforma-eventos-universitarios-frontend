@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, Navigate, useParams } from "react-router";
+import Cargando from "../components/Cargando";
 import InscritosTable from "../components/InscritosTable";
 import { obtenerEventoPorId } from "../services/eventosService";
 import { listarInscritos, marcarAsistencia } from "../services/inscripcionesService";
@@ -21,7 +22,13 @@ export default function InscritosEvento() {
                 if (activo) setResultado({ id, evento, datos, error: "" });
             })
             .catch((fallo) => {
-                if (activo) setResultado({ id, evento: null, datos: null, error: fallo.message });
+                if (activo) setResultado({
+                        id,
+                        evento: null,
+                        datos: null,
+                        error: fallo.message,
+                        estado: fallo.estado,
+                    });
             });
 
         return () => {
@@ -54,9 +61,14 @@ export default function InscritosEvento() {
     if (resultado?.id !== id) {
         return (
             <section>
-                <p role="status">Cargando inscritos...</p>
+                <Cargando texto="Cargando inscritos..." />
             </section>
         );
+    }
+
+    // Un organizador que abre los inscritos de un evento ajeno recibe 403 de la API.
+    if (resultado.estado === 403) {
+        return <Navigate to="/acceso-denegado" replace />;
     }
 
     if (resultado.error) {

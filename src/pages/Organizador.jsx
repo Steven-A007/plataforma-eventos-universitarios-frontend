@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import Cargando from "../components/Cargando";
 import Icono from "../components/Icono";
 import { listarEventosDelOrganizador } from "../services/eventService";
 import { hoyISO } from "../utils/validacionesEvento";
@@ -143,7 +144,7 @@ export default function Organizador() {
                 </p>
             )}
 
-            {cargando && <p>Cargando eventos...</p>}
+            {cargando && <Cargando texto="Cargando eventos..." />}
 
             {!cargando && error && (
                 <p className="form-error" role="alert">
