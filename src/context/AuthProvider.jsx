@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AuthContext } from "./AuthContext";
-import { loginFake, registroFake } from "../services/authService";
+import { loginApi, registroApi } from "../services/authService";
 
 const CLAVE_TOKEN = "auth:token";
 const CLAVE_USUARIO = "auth:usuario";
@@ -31,13 +31,13 @@ export default function AuthProvider({ children }) {
     }
 
     async function login(credenciales) {
-        const { token, usuario } = await loginFake(credenciales);
+        const { token, usuario } = await loginApi(credenciales);
         guardarSesion({ token, usuario });
         return usuario;
     }
 
     async function registro(datos) {
-        const { token, usuario } = await registroFake(datos);
+        const { token, usuario } = await registroApi(datos);
         guardarSesion({ token, usuario });
         return usuario;
     }

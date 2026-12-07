@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import Button from "../components/Button";
 import FormField from "../components/FormField";
 import { useAuth } from "../context/AuthContext";
+import { rutaPorRol } from "../services/authService";
 
 export default function Registro() {
     const { registro } = useAuth();
@@ -22,8 +23,8 @@ export default function Registro() {
         setEnviando(true);
 
         try {
-            await registro(datos);
-            navigate("/eventos", { replace: true });
+            const usuario = await registro(datos);
+            navigate(rutaPorRol(usuario?.rol), { replace: true });
         } catch (fallo) {
             setError(fallo.message);
         } finally {
