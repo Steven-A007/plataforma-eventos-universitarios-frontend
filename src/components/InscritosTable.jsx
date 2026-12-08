@@ -28,7 +28,7 @@ export default function InscritosTable({ inscritos, onCambiarAsistencia, guardan
                                 <input
                                     type="checkbox"
                                     checked={Boolean(i.asistio)}
-                                    disabled={guardandoId === i.id}
+                                    disabled={guardandoId != null}
                                     aria-label={`Marcar asistencia de ${i.nombre}`}
                                     onChange={(evento) =>
                                         onCambiarAsistencia(i, evento.target.checked)

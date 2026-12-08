@@ -138,7 +138,7 @@ export default function MisInscripciones() {
                         <InscripcionItem
                             key={inscripcion.id}
                             inscripcion={inscripcion}
-                            cancelando={cancelandoId === inscripcion.id}
+                            cancelando={cancelandoId !== null}
                             onCancelar={cancelar}
                         />
                     ))}
