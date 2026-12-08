@@ -9,7 +9,8 @@ function leerSesion() {
     try {
         const token = localStorage.getItem(CLAVE_TOKEN);
         const usuario = JSON.parse(localStorage.getItem(CLAVE_USUARIO) ?? "null");
-        return { token, usuario };
+        return token && usuario && ["estudiante", "organizador"].includes(usuario.rol)
+            ? { token, usuario } : { token: null, usuario: null };
     } catch {
         return { token: null, usuario: null };
     }

@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import Cargando from "../components/Cargando";
 import Icono from "../components/Icono";
-import { listarEventosDelOrganizador } from "../services/eventService";
+import { listarEventosDelOrganizador, eliminarEvento } from "../services/eventosService";
 import { hoyISO } from "../utils/validacionesEvento";
 
 const FILTROS = [
@@ -29,7 +29,7 @@ function estadoCupo({ cupo, cupos_disponibles }) {
     return { clase: "disponible", etiqueta: "Disponible" };
 }
 
-function EventoItem({ evento }) {
+function EventoItem({ evento, onEliminar, eliminando }) {
     const estado = estadoCupo(evento);
     const cupoTexto = `${evento.cupos_disponibles} de ${evento.cupo} cupos disponibles`;
 
@@ -73,6 +73,9 @@ function EventoItem({ evento }) {
                 >
                     Editar
                 </Link>
+                <button type="button" className="btn btn-peligro" disabled={eliminando} onClick={() => onEliminar(evento)}>
+                    {eliminando ? "Procesando..." : "Eliminar"}
+                </button>
             </div>
         </li>
     );
@@ -85,6 +88,9 @@ export default function Organizador() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState("");
     const [busqueda, setBusqueda] = useState("");
+    const [eliminando, setEliminando] = useState(null);
+    const [errorAccion, setErrorAccion] = useState("");
+    const [aviso, setAviso] = useState("");
     const [filtro, setFiltro] = useState("proximos");
 
     useEffect(() => {
@@ -106,6 +112,22 @@ export default function Organizador() {
         };
     }, [usuario.id]);
 
+    async function borrar(evento) {
+        if (!window.confirm(`¿Eliminar "${evento.titulo}"? También se eliminarán sus inscripciones.`)) return;
+        setEliminando(evento.id);
+        setErrorAccion("");
+        setAviso("");
+        try {
+            await eliminarEvento(evento.id);
+            setEventos((actual) => actual.filter((e) => e.id !== evento.id));
+            setAviso("Evento eliminado correctamente.");
+        } catch (fallo) {
+            setErrorAccion(fallo.message);
+        } finally {
+            setEliminando(null);
+        }
+    }
+
     const eventosVisibles = useMemo(() => {
         const texto = busqueda.trim().toLowerCase();
         const hoy = hoyISO();
@@ -119,7 +141,7 @@ export default function Organizador() {
         });
     }, [eventos, busqueda, filtro]);
 
-    const mensaje = location.state?.mensaje;
+    const mensaje = aviso || (errorAccion ? "" : location.state?.mensaje);
     const mensajeVacio = busqueda.trim()
         ? "No hay eventos que coincidan con la búsqueda."
         : filtro === "pasados"
@@ -143,6 +165,8 @@ export default function Organizador() {
                     {mensaje}
                 </p>
             )}
+
+            {errorAccion && <p className="form-error" role="alert">{errorAccion}</p>}
 
             {cargando && <Cargando texto="Cargando eventos..." />}
 
@@ -202,7 +226,7 @@ export default function Organizador() {
                     ) : (
                         <ul className="evento-lista">
                             {eventosVisibles.map((evento) => (
-                                <EventoItem key={evento.id} evento={evento} />
+                                <EventoItem key={evento.id} evento={evento} onEliminar={borrar} eliminando={eliminando !== null} />
                             ))}
                         </ul>
                     )}

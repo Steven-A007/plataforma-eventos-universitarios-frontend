@@ -32,7 +32,7 @@ Aplicación web (React + Vite) del proyecto final de **Tecnologías Emergentes**
 
 Necesitas:
 
-- [Node.js](https://nodejs.org/) 20.19 o superior (incluye `npm`)
+- [Node.js](https://nodejs.org/) 24 LTS (recomendado; React Router requiere como mínimo Node 22.22.0) (incluye `npm`)
 - Git
 - El backend funcionando (requiere PostgreSQL o Docker) para tener datos reales
 
@@ -112,7 +112,7 @@ Se necesitan los dos repositorios, cada uno en su carpeta y con su propia termin
 
 ### 5.1 Backend (terminal 1)
 
-Requisitos: Node.js 18 o superior y PostgreSQL (o Docker).
+Requisitos: Node.js 24 LTS y PostgreSQL (o Docker).
 
 **Paso 1.** Clonar e instalar:
 
@@ -199,7 +199,6 @@ src/
 ├── context/      # Estado de sesión (AuthContext / AuthProvider)
 ├── pages/        # Pantallas de la aplicación
 ├── services/     # Funciones que llaman a cada endpoint de la API
-├── mocks/        # Datos de ejemplo usados durante el desarrollo
 ├── utils/        # Funciones auxiliares (formato de fecha, validaciones, cupos)
 ├── App.jsx       # Definición de rutas
 └── main.jsx      # Punto de entrada

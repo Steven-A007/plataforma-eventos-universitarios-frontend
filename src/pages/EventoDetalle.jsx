@@ -12,7 +12,7 @@ import textoCupos from "../utils/textoCupos";
 async function cargarEvento(id, esEstudiante) {
     const [evento, inscripciones] = await Promise.all([
         obtenerEventoPorId(id),
-        esEstudiante ? listarMisInscripciones().catch(() => []) : [],
+        esEstudiante ? listarMisInscripciones() : [],
     ]);
     const inscrito = inscripciones.some((i) => i.id_evento === evento.id);
     return { evento, inscrito };

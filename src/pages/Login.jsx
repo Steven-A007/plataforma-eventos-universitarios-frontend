@@ -25,7 +25,8 @@ export default function Login() {
 
         try {
             const usuario = await login(datos);
-            navigate(location.state?.from?.pathname ?? rutaPorRol(usuario?.rol), { replace: true });
+            const destino = location.state?.from?.pathname;
+            navigate(destino && destino !== "/eventos" ? destino : rutaPorRol(usuario?.rol), { replace: true });
         } catch (fallo) {
             setError(fallo.message);
         } finally {
