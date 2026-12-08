@@ -55,3 +55,10 @@ test('permite editar fecha pasada sin cambiarla, igual que el backend', () => {
   assert.ok(validarEvento({ ...datos, fecha: '2000-01-01' }).fecha);
   assert.deepEqual(validarEvento({ ...datos, fecha: '2000-01-01' }, { fechaOriginal: '2000-01-01' }), {});
 });
+
+test('envía metadatos del evento',async()=>{const llamadas=simular({evento:{id:10}},201);await crearEvento({...datos,hora:'14:30',categoria:'Tecnología',imagen_url:''});assert.equal(JSON.parse(llamadas[0].body).hora,'14:30');});
+
+import { registroApi } from '../src/services/authService.js';
+import { generarCsv } from '../src/utils/exportarCsv.js';
+test('registro envía carrera y no confirmación', async()=>{ const llamadas=simular({},201);await registroApi({nombre:'Ana',email:'a@b.com',password:'123456',carrera:' Sistemas ',confirmar:'123456'});assert.deepEqual(JSON.parse(llamadas[0].body),{nombre:'Ana',correo:'a@b.com',contrasena:'123456',carrera:'Sistemas'}); });
+test('CSV escapa fórmulas y comillas',()=>{const csv=generarCsv([{nombre:'=1+1',correo:'x"y',carrera:'Sistemas',asistio:true}]);assert.ok(csv.includes("'=1+1"));assert.ok(csv.includes('x""y'));});
