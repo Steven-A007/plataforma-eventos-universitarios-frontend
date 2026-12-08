@@ -8,8 +8,8 @@ import { useAuth } from "../context/AuthContext";
 import {
     actualizarEvento,
     crearEvento,
-    obtenerEvento,
-} from "../services/eventService";
+    obtenerEventoPorId,
+} from "../services/eventosService";
 import {
     hayErrores,
     hoyISO,
@@ -45,6 +45,7 @@ export default function EventoForm() {
     const [cargando, setCargando] = useState(esEdicion);
     const [guardando, setGuardando] = useState(false);
     const [inscritos, setInscritos] = useState(0);
+    const [fechaOriginal, setFechaOriginal] = useState("");
     const [sinPermiso, setSinPermiso] = useState(false);
 
     useEffect(() => {
@@ -52,7 +53,7 @@ export default function EventoForm() {
 
         let activo = true;
 
-        obtenerEvento(id)
+        obtenerEventoPorId(id)
             .then((evento) => {
                 if (!activo) return;
 
@@ -69,6 +70,7 @@ export default function EventoForm() {
                     cupo: String(evento.cupo),
                 });
                 setInscritos(evento.cupo - evento.cupos_disponibles);
+                setFechaOriginal(evento.fecha);
             })
             .catch((error) => {
                 if (activo) setErrorCarga(error.message);
@@ -92,7 +94,7 @@ export default function EventoForm() {
     async function enviar(evento) {
         evento.preventDefault();
 
-        const nuevosErrores = validarEvento(datos, { inscritos });
+        const nuevosErrores = validarEvento(datos, { inscritos, fechaOriginal });
         setErrores(nuevosErrores);
         if (hayErrores(nuevosErrores)) return;
 
@@ -101,9 +103,9 @@ export default function EventoForm() {
 
         try {
             if (esEdicion) {
-                await actualizarEvento(id, datos, usuario);
+                await actualizarEvento(id, datos);
             } else {
-                await crearEvento(datos, usuario);
+                await crearEvento(datos);
             }
 
             navigate("/organizador", {
@@ -180,7 +182,7 @@ export default function EventoForm() {
                         value={datos.fecha}
                         onChange={cambiar}
                         error={errores.fecha}
-                        min={hoyISO()}
+                        min={fechaOriginal && fechaOriginal < hoyISO() ? fechaOriginal : hoyISO()}
                         required
                     />
                     <FormField
