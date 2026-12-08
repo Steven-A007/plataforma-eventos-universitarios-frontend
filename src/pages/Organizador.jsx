@@ -160,6 +160,10 @@ export default function Organizador() {
                 </Link>
             </div>
 
+            {!cargando && !error && <div className="resumen-grid">
+                {[["Eventos creados", eventos.length], ["Inscripciones activas", eventos.reduce((s,e)=>s+e.cupo-e.cupos_disponibles,0)], ["Próximos", eventos.filter(e=>e.fecha>=hoyISO()).length], ["Finalizados", eventos.filter(e=>e.fecha<hoyISO()).length]].map(([t,n])=><article key={t}><strong>{n}</strong><span>{t}</span></article>)}
+            </div>}
+            {!cargando && !error && eventos.length > 0 && <div className="resumen-grafico"><h2>Ocupación por evento</h2>{eventos.map(e=><div key={e.id}><span>{e.titulo} · {e.cupo-e.cupos_disponibles}/{e.cupo} inscritos</span><progress aria-label={`Ocupación de ${e.titulo}`} max={e.cupo} value={e.cupo-e.cupos_disponibles}/></div>)}</div>}
             {mensaje && (
                 <p className="aviso-exito" role="status">
                     {mensaje}

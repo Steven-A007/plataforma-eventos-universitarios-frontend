@@ -54,6 +54,7 @@ export default function AuthProvider({ children }) {
         login,
         registro,
         logout,
+        actualizarUsuario: usuario => guardarSesion({ token: sesion.token, usuario }),
     };
 
     return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

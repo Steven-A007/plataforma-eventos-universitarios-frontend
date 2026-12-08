@@ -8,7 +8,7 @@ import { rutaPorRol } from "../services/authService";
 export default function Registro() {
     const { registro } = useAuth();
     const navigate = useNavigate();
-    const [datos, setDatos] = useState({ nombre: "", email: "", password: "" });
+    const [datos, setDatos] = useState({ nombre: "", email: "", password: "", carrera: "", confirmar: "" });
     const [error, setError] = useState("");
     const [enviando, setEnviando] = useState(false);
 
@@ -20,6 +20,10 @@ export default function Registro() {
     async function enviar(evento) {
         evento.preventDefault();
         setError("");
+        if (!datos.nombre.trim() || !datos.carrera.trim()) { setError("Completa tu nombre y carrera."); return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(datos.email.trim())) { setError("Introduce un correo válido."); return; }
+        if (datos.password.length < 6 || new TextEncoder().encode(datos.password).length > 72) { setError("La contraseña debe tener al menos 6 caracteres y máximo 72 bytes."); return; }
+        if (datos.password !== datos.confirmar) { setError("Las contraseñas no coinciden."); return; }
         setEnviando(true);
 
         try {
@@ -65,6 +69,8 @@ export default function Registro() {
                     required
                 />
 
+                <FormField etiqueta="Carrera universitaria" name="carrera" value={datos.carrera} onChange={cambiar} maxLength={100} placeholder="Ej. Ingeniería de Sistemas" required />
+                <FormField etiqueta="Confirmar contraseña" tipo="password" name="confirmar" value={datos.confirmar} onChange={cambiar} autoComplete="new-password" required />
                 {error && (
                     <p className="form-error" role="alert">
                         {error}

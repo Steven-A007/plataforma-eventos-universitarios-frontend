@@ -6,6 +6,8 @@ import { obtenerEventoPorId } from "../services/eventosService";
 import { listarInscritos, marcarAsistencia } from "../services/inscripcionesService";
 import formatearFecha from "../utils/formatearFecha";
 
+import { descargarCsv } from "../utils/exportarCsv";
+
 export default function InscritosEvento() {
     const { id } = useParams();
 
@@ -103,6 +105,7 @@ export default function InscritosEvento() {
                 </div>
             </div>
 
+            <button className="btn btn-secundario" type="button" onClick={()=>descargarCsv(datos.inscritos,id)} disabled={!datos.inscritos.length}>Exportar inscritos (CSV)</button>
             <p className="resumen-inscritos">
                 {datos.total_inscritos} de {datos.cupo} cupos ocupados · {asistentes} con asistencia
                 marcada

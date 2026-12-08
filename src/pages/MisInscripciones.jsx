@@ -8,6 +8,8 @@ import {
 } from "../services/inscripcionesService";
 import formatearFecha from "../utils/formatearFecha";
 
+import { hoyISO } from "../utils/validacionesEvento";
+
 function InscripcionItem({ inscripcion, cancelando, onCancelar }) {
     const { evento } = inscripcion;
 
@@ -25,9 +27,9 @@ function InscripcionItem({ inscripcion, cancelando, onCancelar }) {
                         {evento.lugar}
                     </span>
                 </p>
-                {inscripcion.asistio && (
+                {(
                     <p className="evento-cupo">
-                        <span className="evento-badge">Asistencia registrada</span>
+                        <span className="evento-badge">{inscripcion.cancelada ? "Cancelada" : inscripcion.asistio ? "Asistencia registrada" : evento.fecha < hoyISO() ? "Sin asistencia registrada" : "Inscrito"}</span>
                     </p>
                 )}
             </div>
@@ -38,10 +40,10 @@ function InscripcionItem({ inscripcion, cancelando, onCancelar }) {
                 <button
                     type="button"
                     className="btn btn-secundario"
-                    disabled={cancelando}
+                    disabled={cancelando || inscripcion.cancelada || evento.fecha < hoyISO()}
                     onClick={() => onCancelar(inscripcion)}
                 >
-                    {cancelando ? "Cancelando..." : "Cancelar inscripción"}
+                    {inscripcion.cancelada ? "Cancelada" : evento.fecha < hoyISO() ? "Evento finalizado" : cancelando ? "Cancelando..." : "Cancelar inscripción"}
                 </button>
             </div>
         </li>
@@ -82,7 +84,7 @@ export default function MisInscripciones() {
             await cancelarInscripcion(inscripcion.id_evento);
             setEstado((actual) => ({
                 ...actual,
-                inscripciones: actual.inscripciones.filter((i) => i.id !== inscripcion.id),
+                inscripciones: actual.inscripciones.map(i => i.id === inscripcion.id ? { ...i, cancelada: true, asistio: false } : i),
             }));
             setAviso(`Cancelaste tu inscripción a "${titulo}".`);
         } catch (fallo) {

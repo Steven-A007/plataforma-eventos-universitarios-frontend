@@ -16,7 +16,10 @@ import {
     validarEvento,
 } from "../utils/validacionesEvento";
 
+import { categorias } from "../utils/categorias";
+
 const DATOS_INICIALES = {
+    hora: "", categoria: "General", imagen_url: "",
     titulo: "",
     descripcion: "",
     fecha: "",
@@ -68,6 +71,7 @@ export default function EventoForm() {
                     fecha: evento.fecha,
                     lugar: evento.lugar,
                     cupo: String(evento.cupo),
+                    hora: evento.hora || "", categoria: evento.categoria || "General", imagen_url: evento.imagen_url || "",
                 });
                 setInscritos(evento.cupo - evento.cupos_disponibles);
                 setFechaOriginal(evento.fecha);
@@ -210,6 +214,9 @@ export default function EventoForm() {
                     required
                 />
 
+                <FormField etiqueta="Hora (opcional)" tipo="time" name="hora" value={datos.hora} onChange={cambiar} />
+                <div className="form-field"><label htmlFor="categoria">Categoría</label><select id="categoria" name="categoria" value={datos.categoria} onChange={cambiar}>{categorias.map(c => <option key={c}>{c}</option>)}</select></div>
+                <FormField etiqueta="Imagen (URL HTTPS opcional)" tipo="url" name="imagen_url" value={datos.imagen_url} onChange={cambiar} maxLength={1000} />
                 {errorGeneral && (
                     <p className="form-error" role="alert">
                         {errorGeneral}

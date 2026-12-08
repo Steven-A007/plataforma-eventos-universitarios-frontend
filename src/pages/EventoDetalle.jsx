@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { inscribirse, obtenerEventoPorId } from "../services/eventosService";
 import { listarMisInscripciones } from "../services/inscripcionesService";
 import formatearFecha from "../utils/formatearFecha";
+import { hoyISO } from "../utils/validacionesEvento";
 import textoCupos from "../utils/textoCupos";
 
 // Carga el evento y, si es estudiante, si ya está inscrito (para no mostrar "Inscribirme" a quien ya lo hizo).
@@ -14,7 +15,7 @@ async function cargarEvento(id, esEstudiante) {
         obtenerEventoPorId(id),
         esEstudiante ? listarMisInscripciones() : [],
     ]);
-    const inscrito = inscripciones.some((i) => i.id_evento === evento.id);
+    const inscrito = inscripciones.some((i) => i.id_evento === evento.id && !i.cancelada);
     return { evento, inscrito };
 }
 
@@ -116,11 +117,13 @@ export default function EventoDetalle() {
 
     const { evento, inscrito } = resultado;
     const lleno = evento.cupos_disponibles === 0;
+    const finalizado = evento.fecha < hoyISO();
     const esOrganizador = usuario?.rol === "organizador";
 
     let textoBoton = "Inscribirme";
     if (inscrito) textoBoton = "Ya estás inscrito";
     else if (inscribiendo) textoBoton = "Inscribiendo...";
+    else if (finalizado) textoBoton = "Evento finalizado";
     else if (lleno) textoBoton = "Cupo completo";
 
     return (
@@ -129,12 +132,14 @@ export default function EventoDetalle() {
                 <Link to="/eventos">← Volver a eventos</Link>
             </p>
 
+            {evento.imagen_url && <img className="evento-imagen detalle-imagen" src={evento.imagen_url} alt="" referrerPolicy="no-referrer" />}
+            <p className="categoria-evento">{evento.categoria || "General"}</p>
             <h1>{evento.titulo}</h1>
             <p>{evento.descripcion}</p>
 
             <dl>
                 <dt>Fecha</dt>
-                <dd>{formatearFecha(evento.fecha)}</dd>
+                <dd>{formatearFecha(evento.fecha)} {evento.hora && `· ${evento.hora}`}</dd>
                 <dt>Lugar</dt>
                 <dd>{evento.lugar}</dd>
                 <dt>Cupos</dt>
@@ -149,7 +154,7 @@ export default function EventoDetalle() {
                 <Button
                     texto={textoBoton}
                     onClick={inscribirme}
-                    disabled={inscribiendo || inscrito || lleno}
+                    disabled={inscribiendo || inscrito || lleno || finalizado}
                     aria-busy={inscribiendo}
                 />
             )}
