@@ -7,7 +7,7 @@ export function hoyISO() {
 
 export function fechaValida(fecha) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return false;
-    const fechaDate = new Date(`${fecha}T00:00:00`);
+    const fechaDate = new Date(`${fecha}T00:00:00Z`);
     return (
         !Number.isNaN(fechaDate.getTime()) &&
         fechaDate.toISOString().slice(0, 10) === fecha
@@ -22,42 +22,44 @@ function validarTexto(valor, min, msgVacio, msgCorto) {
 }
 
 // Devuelve un objeto con un mensaje por campo inválido.
-export function validarEvento(datos, { inscritos = 0 } = {}) {
+export function validarEvento(datos, { inscritos = 0, fechaOriginal = "" } = {}) {
     const errores = {};
     const fecha = datos.fecha ?? "";
     const cupo = Number(datos.cupo);
 
     const errTitulo = validarTexto(
         datos.titulo,
-        3,
+        1,
         "Ingresá el título",
-        "El título debe tener al menos 3 caracteres",
+        "Ingresá el título",
     );
     if (errTitulo) errores.titulo = errTitulo;
+    else if (datos.titulo.trim().length > 150) errores.titulo = "Máximo 150 caracteres";
 
     const errDesc = validarTexto(
         datos.descripcion,
-        10,
+        1,
         "Ingresá la descripción",
-        "La descripción debe tener al menos 10 caracteres",
+        "Ingresá la descripción",
     );
     if (errDesc) errores.descripcion = errDesc;
 
     if (!fecha) errores.fecha = "Ingresá la fecha";
     else if (!fechaValida(fecha)) errores.fecha = "La fecha no es válida";
-    else if (fecha < hoyISO())
+    else if (fecha < hoyISO() && fecha !== fechaOriginal)
         errores.fecha = "La fecha no puede estar en el pasado";
 
     const errLugar = validarTexto(
         datos.lugar,
-        3,
+        1,
         "Ingresá el lugar",
-        "El lugar debe tener al menos 3 caracteres",
+        "Ingresá el lugar",
     );
     if (errLugar) errores.lugar = errLugar;
+    else if (datos.lugar.trim().length > 150) errores.lugar = "Máximo 150 caracteres";
 
     if (!datos.cupo && datos.cupo !== 0) errores.cupo = "Ingresá el cupo";
-    else if (!Number.isInteger(cupo) || cupo <= 0)
+    else if (!Number.isInteger(cupo) || cupo <= 0 || cupo > 2147483647)
         errores.cupo = "El cupo debe ser un entero mayor a 0";
     else if (inscritos > 0 && cupo < inscritos)
         errores.cupo =
