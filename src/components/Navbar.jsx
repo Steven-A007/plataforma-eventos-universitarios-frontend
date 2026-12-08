@@ -81,12 +81,14 @@ function Navbar() {
                     {usuario.correo && (
                       <p className="nav-menu-correo">{usuario.correo}</p>
                     )}
+                    {usuario.carrera && <p className="nav-menu-correo">{usuario.carrera}</p>}
                     <p className="nav-menu-rol">
                       {usuario.rol === 'organizador'
                         ? 'Organizador'
                         : 'Estudiante'}
                     </p>
                   </div>
+                  <NavLink to="/perfil" onClick={() => setMenuAbiertoEn(null)}>Mi perfil</NavLink>
                   <button
                     type="button"
                     className="nav-menu-salir"

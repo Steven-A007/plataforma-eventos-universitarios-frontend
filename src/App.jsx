@@ -13,6 +13,8 @@ import AccesoDenegado from './pages/AccesoDenegado.jsx'
 import MisInscripciones from './pages/MisInscripciones.jsx'
 import InscritosEvento from './pages/InscritosEvento.jsx'
 
+import Perfil from "./pages/Perfil.jsx";
+
 function Layout() {
   return (
     <>
@@ -41,8 +43,11 @@ function App() {
         <Routes>
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/eventos" replace />} />
-            <Route path="/eventos" element={<Eventos />} />
-            <Route path="/eventos/:id" element={<EventoDetalle />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/perfil" element={<Perfil />} />
+              <Route path="/eventos" element={<Eventos />} />
+              <Route path="/eventos/:id" element={<EventoDetalle />} />
+            </Route>
             <Route path="/login" element={<Login />} />
             <Route path="/registro" element={<Registro />} />
             <Route path="/acceso-denegado" element={<AccesoDenegado />} />

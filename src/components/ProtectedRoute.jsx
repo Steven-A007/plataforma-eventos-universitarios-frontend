@@ -6,7 +6,7 @@ export default function ProtectedRoute({ roles }) {
     const location = useLocation();
 
     if (!usuario) {
-        return <Navigate to="/login" state={{ from: location }} replace />;
+        return <Navigate to="/login" state={{ from: location, mensaje: "Inicia sesión para acceder a los eventos universitarios." }} replace />;
     }
 
     if (roles && !roles.includes(usuario.rol)) {
