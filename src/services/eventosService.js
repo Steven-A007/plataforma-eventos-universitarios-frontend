@@ -20,6 +20,9 @@ function normalizar(datos) {
     return {
         titulo: datos.titulo.trim(), descripcion: datos.descripcion.trim(),
         fecha: datos.fecha, lugar: datos.lugar.trim(), cupo: Number(datos.cupo),
+        ...(datos.hora !== undefined ? { hora: datos.hora } : {}),
+        ...(datos.categoria !== undefined ? { categoria: datos.categoria } : {}),
+        ...(datos.imagen_url !== undefined ? { imagen_url: datos.imagen_url } : {}),
     };
 }
 
